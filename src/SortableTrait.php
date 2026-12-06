@@ -101,12 +101,26 @@ trait SortableTrait
     {
         $orderColumnName = $this->determineOrderColumnName();
 
-        $this->buildSortQuery()
-            ->ordered()
-            ->where($orderColumnName, '>', $model->$orderColumnName)
-            ->increment($orderColumnName);
+        $oldOrder = $this->$orderColumnName;
+        $targetOrder = $model->$orderColumnName;
 
-        $this->$orderColumnName = $model->$orderColumnName + 1;
+        if ($oldOrder > $targetOrder) {
+            $this->buildSortQuery()
+                ->ordered()
+                ->where($orderColumnName, '>', $targetOrder)
+                ->where($orderColumnName, '<', $oldOrder)
+                ->increment($orderColumnName);
+
+            $this->$orderColumnName = $targetOrder + 1;
+        } elseif ($oldOrder < $targetOrder) {
+            $this->buildSortQuery()
+                ->ordered()
+                ->where($orderColumnName, '>', $oldOrder)
+                ->where($orderColumnName, '<=', $targetOrder)
+                ->decrement($orderColumnName);
+
+            $this->$orderColumnName = $targetOrder;
+        }
 
         $this->save();
     }
@@ -115,12 +129,26 @@ trait SortableTrait
     {
         $orderColumnName = $this->determineOrderColumnName();
 
-        $this->buildSortQuery()
-            ->ordered()
-            ->where($orderColumnName, '>=', $model->$orderColumnName)
-            ->increment($orderColumnName);
+        $oldOrder = $this->$orderColumnName;
+        $targetOrder = $model->$orderColumnName;
 
-        $this->$orderColumnName = $model->$orderColumnName;
+        if ($oldOrder > $targetOrder) {
+            $this->buildSortQuery()
+                ->ordered()
+                ->where($orderColumnName, '>=', $targetOrder)
+                ->where($orderColumnName, '<', $oldOrder)
+                ->increment($orderColumnName);
+
+            $this->$orderColumnName = $targetOrder;
+        } elseif ($oldOrder < $targetOrder) {
+            $this->buildSortQuery()
+                ->ordered()
+                ->where($orderColumnName, '>', $oldOrder)
+                ->where($orderColumnName, '<', $targetOrder)
+                ->decrement($orderColumnName);
+
+            $this->$orderColumnName = $targetOrder - 1;
+        }
 
         $this->save();
     }
@@ -189,12 +217,14 @@ trait SortableTrait
 
         $orderColumnName = $this->determineOrderColumnName();
 
+        $oldOrder = $this->$orderColumnName;
+
         $this->$orderColumnName = $firstModel->$orderColumnName;
         $this->save();
 
-        $this->buildSortQuery()->where($this->getQualifiedKeyName(), '!=', $this->getKey())->increment(
-            $orderColumnName
-        );
+        $this->buildSortQuery()->where($this->getQualifiedKeyName(), '!=', $this->getKey())
+            ->where($orderColumnName, '<', $oldOrder)
+            ->increment($orderColumnName);
 
         return $this;
     }
