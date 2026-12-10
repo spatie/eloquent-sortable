@@ -384,8 +384,12 @@ class SortableTest extends TestCase
         $oldModels = $oldModels->pluck('order_column', 'id');
         $newModels = Dummy::whereNot('id', $position)->get()->pluck('order_column', 'id');
 
-        foreach ($oldModels as $key => $oldModel) {
-            $this->assertEquals($oldModel + 1, $newModels[$key]);
+        foreach ($oldModels as $key => $order) {
+            if ($order < $position) {
+                $this->assertEquals($order + 1, $newModels[$key]);
+            } else {
+                $this->assertEquals($order, $newModels[$key]);
+            }
         }
     }
 
@@ -461,5 +465,72 @@ class SortableTest extends TestCase
         $model = (new Dummy())->buildSortQuery()->get();
         $this->assertTrue($model[$model->count() - 1]->isLastInOrder());
         $this->assertFalse($model[$model->count() - 2]->isLastInOrder());
+    }
+
+    #[Test]
+    public function it_leaves_no_gap_when_moving_to_the_first_place()
+    {
+        Dummy::find(3)->moveToStart();
+
+        $this->assertOrder([3, 1, 2, ...range(4, 20)]);
+    }
+
+    #[Test]
+    public function it_leaves_no_gap_when_moving_after_a_model()
+    {
+        Dummy::find(2)->moveAfter(Dummy::find(5));
+
+        $this->assertOrder([1, 3, 4, 5, 2, ...range(6, 20)]);
+
+        Dummy::find(2)->moveAfter(Dummy::find(1));
+
+        $this->assertOrder(range(1, 20));
+    }
+
+    #[Test]
+    public function it_leaves_no_gap_when_moving_before_a_model()
+    {
+        Dummy::find(2)->moveBefore(Dummy::find(5));
+
+        $this->assertOrder([1, 3, 4, 2, 5, ...range(6, 20)]);
+
+        Dummy::find(2)->moveBefore(Dummy::find(3));
+
+        $this->assertOrder(range(1, 20));
+    }
+
+    #[Test]
+    public function it_keeps_the_order_when_moving_to_where_a_model_already_is()
+    {
+        Dummy::find(3)->moveAfter(Dummy::find(2));
+        Dummy::find(3)->moveBefore(Dummy::find(4));
+        Dummy::find(3)->moveAfter(Dummy::find(3));
+        Dummy::find(3)->moveBefore(Dummy::find(3));
+
+        $this->assertOrder(range(1, 20));
+    }
+
+    #[Test]
+    public function it_moves_a_model_that_shares_its_order_number()
+    {
+        Dummy::whereKey(3)->update(['order_column' => 2]);
+        Dummy::find(3)->moveAfter(Dummy::find(2));
+        $this->assertLessThan(Dummy::find(3)->order_column, Dummy::find(2)->order_column);
+
+        Dummy::whereKey(3)->update(['order_column' => 2]);
+        Dummy::find(3)->moveBefore(Dummy::find(2));
+        $this->assertLessThan(Dummy::find(2)->order_column, Dummy::find(3)->order_column);
+
+        Dummy::whereKey(3)->update(['order_column' => 1]);
+        Dummy::find(3)->moveToStart();
+        $this->assertLessThan(Dummy::find(1)->order_column, Dummy::find(3)->order_column);
+    }
+
+    protected function assertOrder(array $ids): void
+    {
+        $ordered = Dummy::ordered()->get();
+
+        $this->assertEquals($ids, $ordered->pluck('id')->all());
+        $this->assertEquals(range(1, count($ids)), $ordered->pluck('order_column')->all());
     }
 }
