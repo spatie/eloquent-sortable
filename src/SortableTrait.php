@@ -120,6 +120,14 @@ trait SortableTrait
                 ->decrement($orderColumnName);
 
             $this->$orderColumnName = $targetOrder;
+        } elseif (! $this->is($model)) {
+            // Both models hold the same number: make room after $model.
+            $this->buildSortQuery()
+                ->ordered()
+                ->where($orderColumnName, '>', $targetOrder)
+                ->increment($orderColumnName);
+
+            $this->$orderColumnName = $targetOrder + 1;
         }
 
         $this->save();
@@ -148,6 +156,13 @@ trait SortableTrait
                 ->decrement($orderColumnName);
 
             $this->$orderColumnName = $targetOrder - 1;
+        } elseif (! $this->is($model)) {
+            // Both models hold the same number: move $model and the models after it down.
+            $this->buildSortQuery()
+                ->ordered()
+                ->where($this->getQualifiedKeyName(), '!=', $this->getKey())
+                ->where($orderColumnName, '>=', $targetOrder)
+                ->increment($orderColumnName);
         }
 
         $this->save();
@@ -222,8 +237,9 @@ trait SortableTrait
         $this->$orderColumnName = $firstModel->$orderColumnName;
         $this->save();
 
+        // '<=', not '<': a model that holds the same number as this one moves after it too.
         $this->buildSortQuery()->where($this->getQualifiedKeyName(), '!=', $this->getKey())
-            ->where($orderColumnName, '<', $oldOrder)
+            ->where($orderColumnName, '<=', $oldOrder)
             ->increment($orderColumnName);
 
         return $this;

@@ -510,6 +510,22 @@ class SortableTest extends TestCase
         $this->assertOrder(range(1, 20));
     }
 
+    #[Test]
+    public function it_moves_a_model_that_shares_its_order_number()
+    {
+        Dummy::whereKey(3)->update(['order_column' => 2]);
+        Dummy::find(3)->moveAfter(Dummy::find(2));
+        $this->assertLessThan(Dummy::find(3)->order_column, Dummy::find(2)->order_column);
+
+        Dummy::whereKey(3)->update(['order_column' => 2]);
+        Dummy::find(3)->moveBefore(Dummy::find(2));
+        $this->assertLessThan(Dummy::find(2)->order_column, Dummy::find(3)->order_column);
+
+        Dummy::whereKey(3)->update(['order_column' => 1]);
+        Dummy::find(3)->moveToStart();
+        $this->assertLessThan(Dummy::find(1)->order_column, Dummy::find(3)->order_column);
+    }
+
     protected function assertOrder(array $ids): void
     {
         $ordered = Dummy::ordered()->get();
