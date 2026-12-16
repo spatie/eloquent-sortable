@@ -4,6 +4,7 @@ namespace Spatie\EloquentSortable\Test;
 
 use Illuminate\Database\Schema\Blueprint;
 use Orchestra\Testbench\TestCase as Orchestra;
+use Spatie\EloquentSortable\EloquentSortableServiceProvider;
 
 abstract class TestCase extends Orchestra
 {
@@ -22,7 +23,7 @@ abstract class TestCase extends Orchestra
     protected function getPackageProviders($app)
     {
         return [
-
+            EloquentSortableServiceProvider::class,
         ];
     }
 

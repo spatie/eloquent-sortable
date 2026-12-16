@@ -258,6 +258,26 @@ class SortingListener
 }
 ```
 
+## Migration helper
+To add a sort column to your database, you can use `$table->sortable()` in your migration.
+Example:
+```php
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('users', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->sortable();
+            $table->timestamps();
+        });
+    }
+};
+```
+The `sortable()` helper uses the value in the config file (if any) or defaults to `order_column`.
+It returns the column definition, so you can chain modifiers such as `$table->sortable()->nullable()`.
+
 ## Tests
 
 The package contains some integration/smoke tests, set up with Orchestra. The tests can be run via phpunit.

@@ -2,8 +2,10 @@
 
 namespace Spatie\EloquentSortable\Test;
 
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Test;
 use Spatie\EloquentSortable\EloquentModelSortedEvent;
 
@@ -461,5 +463,40 @@ class SortableTest extends TestCase
         $model = (new Dummy())->buildSortQuery()->get();
         $this->assertTrue($model[$model->count() - 1]->isLastInOrder());
         $this->assertFalse($model[$model->count() - 2]->isLastInOrder());
+    }
+
+    #[Test]
+    public function it_creates_a_column_with_the_default_name()
+    {
+        $this->app['db']->connection()->getSchemaBuilder()->create('temp', function (Blueprint $table) {
+            $table->increments('id');
+            $table->string('name');
+            $table->sortable();
+        });
+        $this->assertSame('integer', Schema::getColumnType('temp', 'order_column'));
+    }
+
+    #[Test]
+    public function it_creates_a_column_with_a_custom_name()
+    {
+        config()->set('eloquent-sortable.order_column_name', 'sort_me');
+        $this->app['db']->connection()->getSchemaBuilder()->create('temp', function (Blueprint $table) {
+            $table->increments('id');
+            $table->string('name');
+            $table->sortable();
+        });
+        $this->assertSame('integer', Schema::getColumnType('temp', 'sort_me'));
+    }
+
+    #[Test]
+    public function it_returns_a_column_definition_that_accepts_modifiers()
+    {
+        $this->app['db']->connection()->getSchemaBuilder()->create('temp', function (Blueprint $table) {
+            $table->increments('id');
+            $table->sortable()->nullable();
+        });
+
+        $column = collect(Schema::getColumns('temp'))->firstWhere('name', 'order_column');
+        $this->assertTrue($column['nullable']);
     }
 }
