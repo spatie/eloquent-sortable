@@ -468,11 +468,10 @@ class SortableTest extends TestCase
     #[Test]
     public function it_creates_a_column_with_the_default_name()
     {
-        $this->app['db']->connection()->getSchemaBuilder()->create('temp', function (Blueprint $table) {
-            $table->increments('id');
-            $table->string('name');
+        Schema::create('temp', function (Blueprint $table) {
             $table->sortable();
         });
+
         $this->assertSame('integer', Schema::getColumnType('temp', 'order_column'));
     }
 
@@ -480,23 +479,23 @@ class SortableTest extends TestCase
     public function it_creates_a_column_with_a_custom_name()
     {
         config()->set('eloquent-sortable.order_column_name', 'sort_me');
-        $this->app['db']->connection()->getSchemaBuilder()->create('temp', function (Blueprint $table) {
-            $table->increments('id');
-            $table->string('name');
+
+        Schema::create('temp', function (Blueprint $table) {
             $table->sortable();
         });
+
         $this->assertSame('integer', Schema::getColumnType('temp', 'sort_me'));
     }
 
     #[Test]
     public function it_returns_a_column_definition_that_accepts_modifiers()
     {
-        $this->app['db']->connection()->getSchemaBuilder()->create('temp', function (Blueprint $table) {
-            $table->increments('id');
+        Schema::create('temp', function (Blueprint $table) {
             $table->sortable()->nullable();
         });
 
         $column = collect(Schema::getColumns('temp'))->firstWhere('name', 'order_column');
+
         $this->assertTrue($column['nullable']);
     }
 }

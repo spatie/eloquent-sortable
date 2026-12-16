@@ -3,6 +3,7 @@
 namespace Spatie\EloquentSortable;
 
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\Schema\ColumnDefinition;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
 
@@ -14,8 +15,10 @@ class EloquentSortableServiceProvider extends PackageServiceProvider
             ->name('eloquent-sortable')
             ->hasConfigFile();
 
-        Blueprint::macro('sortable', function () {
-            return $this->integer(config('eloquent-sortable.order_column_name', 'order_column'));
+        Blueprint::macro('sortable', function (): ColumnDefinition {
+            $columnName = config('eloquent-sortable.order_column_name', 'order_column');
+
+            return $this->integer($columnName);
         });
     }
 }
