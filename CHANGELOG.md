@@ -2,6 +2,16 @@
 
 All notable changes to `eloquent-sortable` will be documented in this file
 
+## 5.1.0 - 2026-12-16
+
+### What's changed
+
+- Add `$table->sortable()` for migrations by @jtgrimes in https://github.com/spatie/eloquent-sortable/pull/210. The helper creates an integer column using the configured order column name and supports chained column modifiers.
+- Drop Laravel 10 and 11 support. This release requires Laravel 12 or 13; applications on Laravel 10 or 11 should stay on 5.0.1.
+- Update CI to test supported Laravel versions on PHP 8.2 through 8.6 in https://github.com/spatie/eloquent-sortable/pull/208.
+
+**Full changelog**: https://github.com/spatie/eloquent-sortable/compare/5.0.1...5.1.0
+
 ## 5.0.1 - 2026-02-21
 
 Support Laravel 13
@@ -37,8 +47,8 @@ Support Laravel 13
 ### What's Changed
 
 * Check for parent::buildSortQuery() by @JeroenHauser in https://github.com/spatie/eloquent-sortable/pull/188
-* Bump actions/checkout from 4 to 5 by @dependabot[bot] in https://github.com/spatie/eloquent-sortable/pull/191
-* Bump stefanzweifel/git-auto-commit-action from 5 to 6 by @dependabot[bot] in https://github.com/spatie/eloquent-sortable/pull/190
+* Bump actions/checkout from 4 to 5 by @dependabot\[bot\] in https://github.com/spatie/eloquent-sortable/pull/191
+* Bump stefanzweifel/git-auto-commit-action from 5 to 6 by @dependabot\[bot\] in https://github.com/spatie/eloquent-sortable/pull/190
 
 ### New Contributors
 
