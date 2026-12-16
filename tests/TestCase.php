@@ -4,6 +4,7 @@ namespace Spatie\EloquentSortable\Test;
 
 use Illuminate\Database\Schema\Blueprint;
 use Orchestra\Testbench\TestCase as Orchestra;
+use Spatie\EloquentSortable\EloquentSortableServiceProvider;
 
 abstract class TestCase extends Orchestra
 {
@@ -22,7 +23,7 @@ abstract class TestCase extends Orchestra
     protected function getPackageProviders($app)
     {
         return [
-
+            EloquentSortableServiceProvider::class,
         ];
     }
 
@@ -45,7 +46,7 @@ abstract class TestCase extends Orchestra
             $table->increments('id');
             $table->string('name');
             $table->string('custom_column_sort');
-            $table->integer('order_column');
+            $table->sortable();
         });
 
         collect(range(1, 20))->each(function (int $i) {
