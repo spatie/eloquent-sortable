@@ -237,6 +237,6 @@ trait SortableTrait
 
     public function buildSortQuery(): Builder
     {
-        return static::query();
+        return $this->newQuery();
     }
 }
