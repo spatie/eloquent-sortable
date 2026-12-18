@@ -498,4 +498,32 @@ class SortableTest extends TestCase
 
         $this->assertTrue($column['nullable']);
     }
+
+    #[Test]
+    public function it_uses_the_connection_of_the_model_when_sorting()
+    {
+        config()->set('database.connections.other', [
+            'driver' => 'sqlite',
+            'database' => ':memory:',
+            'prefix' => '',
+        ]);
+
+        Schema::connection('other')->create('dummies', function (Blueprint $table) {
+            $table->increments('id');
+            $table->string('name');
+            $table->string('custom_column_sort');
+            $table->sortable();
+        });
+
+        $first = Dummy::on('other')->create(['name' => 'first', 'custom_column_sort' => 'a']);
+        $second = Dummy::on('other')->create(['name' => 'second', 'custom_column_sort' => 'b']);
+
+        $this->assertEquals(1, $first->order_column);
+        $this->assertEquals(2, $second->order_column);
+
+        $first->moveOrderDown();
+
+        $this->assertEquals(['second', 'first'], Dummy::on('other')->ordered()->pluck('name')->all());
+        $this->assertEquals(range(1, 20), Dummy::ordered()->pluck('order_column')->all());
+    }
 }

@@ -230,7 +230,7 @@ and you'd like the above methods to take it into considerations, you can create 
 
 public function buildSortQuery()
 {
-    return static::query()->where('user_id', $this->user_id);
+    return $this->newQuery()->where('user_id', $this->user_id);
 }
 ```
 This will restrict the calculations to fields value of the model instance.
