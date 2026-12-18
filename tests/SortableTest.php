@@ -6,6 +6,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Spatie\EloquentSortable\EloquentModelSortedEvent;
 
@@ -499,8 +500,19 @@ class SortableTest extends TestCase
         $this->assertTrue($column['nullable']);
     }
 
+    /** @return array<string, array{string, string}> */
+    public static function sortingLocations(): array
+    {
+        return [
+            'runtime connection' => ['other', 'dummies'],
+            'runtime table' => ['sqlite', 'other_dummies'],
+            'runtime connection and table' => ['other', 'other_dummies'],
+        ];
+    }
+
     #[Test]
-    public function it_uses_the_connection_of_the_model_when_sorting()
+    #[DataProvider('sortingLocations')]
+    public function it_uses_the_connection_and_table_of_the_model_when_sorting(string $connection, string $table)
     {
         config()->set('database.connections.other', [
             'driver' => 'sqlite',
@@ -508,22 +520,25 @@ class SortableTest extends TestCase
             'prefix' => '',
         ]);
 
-        Schema::connection('other')->create('dummies', function (Blueprint $table) {
+        Schema::connection($connection)->create($table, function (Blueprint $table) {
             $table->increments('id');
             $table->string('name');
             $table->string('custom_column_sort');
             $table->sortable();
         });
 
-        $first = Dummy::on('other')->create(['name' => 'first', 'custom_column_sort' => 'a']);
-        $second = Dummy::on('other')->create(['name' => 'second', 'custom_column_sort' => 'b']);
+        $first = (new Dummy())->setConnection($connection)->setTable($table);
+        $first->fill(['name' => 'first', 'custom_column_sort' => 'a'])->save();
+
+        $second = (new Dummy())->setConnection($connection)->setTable($table);
+        $second->fill(['name' => 'second', 'custom_column_sort' => 'b'])->save();
 
         $this->assertEquals(1, $first->order_column);
         $this->assertEquals(2, $second->order_column);
 
         $first->moveOrderDown();
 
-        $this->assertEquals(['second', 'first'], Dummy::on('other')->ordered()->pluck('name')->all());
+        $this->assertEquals(['second', 'first'], $first->newQuery()->ordered()->pluck('name')->all());
         $this->assertEquals(range(1, 20), Dummy::ordered()->pluck('order_column')->all());
     }
 }
