@@ -2,6 +2,17 @@
 
 All notable changes to `eloquent-sortable` will be documented in this file
 
+## 5.1.1 - 2026-12-18
+
+### What's changed
+
+- Fix order calculations and sorting moves for models with a runtime connection or table by @codemaster844 in https://github.com/spatie/eloquent-sortable/pull/211. Sorting queries now use the model instance's connection and table while preserving global scopes.
+- Update the grouping example and cover runtime connection and table changes with regression tests.
+
+Single-database SQL and query counts remain unchanged. This patch keeps the Laravel 12 and 13 requirements introduced in 5.1.0.
+
+**Full changelog**: https://github.com/spatie/eloquent-sortable/compare/5.1.0...5.1.1
+
 ## 5.1.0 - 2026-12-16
 
 ### What's changed
